@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guard Bot — {% block title %}Dashboard{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">🛡️ Guard Bot</div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+        📊 Dashboard
+      </a>
+      <a href="{{ url_for('warns_page') }}" class="nav-item {% if request.endpoint == 'warns_page' %}active{% endif %}">
+        ⚠️ Warnlar
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <span class="sidebar-user">👤 {{ username }}</span>
+      <a href="{{ url_for('logout') }}" class="btn-logout">Çıkış</a>
+    </div>
+  </aside>
+
+  <!-- ANA İÇERİK -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

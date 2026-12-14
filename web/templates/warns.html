@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Warnlar{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>⚠️ Warn Geçmişi</h1>
+  <p>Tüm sunuculardaki aktif uyarılar</p>
+</div>
+
+<div class="section">
+  {% if warn_data %}
+  <table class="warn-table">
+    <thead>
+      <tr>
+        <th>Sunucu</th>
+        <th>Kullanıcı</th>
+        <th>Kullanıcı ID</th>
+        <th>Warn</th>
+        <th>Durum</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for w in warn_data %}
+      <tr>
+        <td>{{ w.guild }}</td>
+        <td>{{ w.user }}</td>
+        <td class="id-cell">{{ w.user_id }}</td>
+        <td>
+          <span class="warn-badge warn-{{ w.warns }}">{{ w.warns }}/5</span>
+        </td>
+        <td>
+          {% if w.warns >= 5 %}
+            <span class="status ban">BAN</span>
+          {% elif w.warns >= 3 %}
+            <span class="status timeout">TIMEOUT</span>
+          {% else %}
+            <span class="status warn">UYARI</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty-msg">Hiç warn kaydı yok.</p>
+  {% endif %}
+</div>
+{% endblock %}

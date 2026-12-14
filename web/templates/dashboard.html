@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>📊 Dashboard</h1>
+  <p>Hoş geldin, <strong>{{ username }}</strong></p>
+</div>
+
+<!-- İSTATİSTİK KARTLARI -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">🤖</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ stats.bot_name }}</div>
+      <div class="stat-label">Bot Adı</div>
+    </div>
+  </div>
+  <div class="stat-card {% if stats.online %}online{% else %}offline{% endif %}">
+    <div class="stat-icon">{{ '🟢' if stats.online else '🔴' }}</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ 'Çevrimiçi' if stats.online else 'Çevrimdışı' }}</div>
+      <div class="stat-label">Bot Durumu</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🏠</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ stats.guilds }}</div>
+      <div class="stat-label">Sunucu</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">👥</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ stats.members }}</div>
+      <div class="stat-label">Toplam Üye</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">📡</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ stats.latency }} ms</div>
+      <div class="stat-label">Gecikme</div>
+    </div>
+  </div>
+</div>
+
+<!-- LOG GEÇMİŞİ -->
+<div class="section">
+  <h2>📋 Son Loglar</h2>
+  {% if logs %}
+  <div class="log-list">
+    {% for log in logs %}
+    <div class="log-item">
+      <span class="log-time">{{ log.time }}</span>
+      <span class="log-title">{{ log.title }}</span>
+      <span class="log-desc">{{ log.desc }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-msg">Henüz log yok.</p>
+  {% endif %}
+</div>
+{% endblock %}
