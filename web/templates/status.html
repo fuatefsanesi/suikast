@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Bot Durumu{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>🎮 Bot Durumu</h1>
+  <p>Botun Discord durumunu ve aktivitesini değiştir</p>
+</div>
+
+{% if success %}
+<div class="alert-success">✅ {{ success }}</div>
+{% endif %}
+{% if error %}
+<div class="alert">❌ {{ error }}</div>
+{% endif %}
+
+<div class="section">
+  <h2>Durum Ayarları</h2>
+  <form method="POST">
+
+    <!-- ÇEVRIMIÇI DURUMU -->
+    <div class="input-group">
+      <label>Çevrimiçi Durumu</label>
+      <select name="status">
+        <option value="online"   {% if current.status == 'online'   %}selected{% endif %}>🟢 Çevrimiçi</option>
+        <option value="idle"     {% if current.status == 'idle'     %}selected{% endif %}>🟡 Meşgul</option>
+        <option value="dnd"      {% if current.status == 'dnd'      %}selected{% endif %}>🔴 Rahatsız Etme</option>
+        <option value="invisible"{% if current.status == 'invisible'%}selected{% endif %}>⚫ Görünmez</option>
+      </select>
+    </div>
+
+    <!-- AKTİVİTE TİPİ -->
+    <div class="input-group">
+      <label>Aktivite Tipi</label>
+      <select name="activity_type">
+        <option value="watching" {% if current.activity_type == 'watching' %}selected{% endif %}>👁️ İzliyor</option>
+        <option value="playing"  {% if current.activity_type == 'playing'  %}selected{% endif %}>🎮 Oynuyor</option>
+        <option value="listening"{% if current.activity_type == 'listening'%}selected{% endif %}>🎵 Dinliyor</option>
+        <option value="competing"{% if current.activity_type == 'competing'%}selected{% endif %}>🏆 Yarışıyor</option>
+      </select>
+    </div>
+
+    <!-- AKTİVİTE METNİ -->
+    <div class="input-group">
+      <label>Aktivite Metni</label>
+      <input type="text" name="activity_text" value="{{ current.activity_text }}" placeholder="sunucuyu koruyor 🛡️" maxlength="128">
+    </div>
+
+    <button type="submit" class="btn-login" style="max-width:200px;">💾 Kaydet</button>
+  </form>
+</div>
+{% endblock %}

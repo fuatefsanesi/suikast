@@ -271,3 +271,29 @@ body:not(.login-page) {
 .status.ban     { background: rgba(237,66,69,0.15);   color: var(--red); }
 
 .empty-msg { color: var(--text-muted); font-size: 14px; text-align: center; padding: 24px 0; }
+
+/* ─── SELECT ────────────────────────────────────────────────────────────────── */
+select {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  padding: 11px 14px;
+  font-size: 15px;
+  outline: none;
+  transition: border-color .2s;
+  cursor: pointer;
+}
+select:focus { border-color: var(--accent); }
+
+/* ─── ALERT SUCCESS ─────────────────────────────────────────────────────────── */
+.alert-success {
+  background: rgba(59,165,93,0.15);
+  border: 1px solid var(--green);
+  color: var(--green);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}

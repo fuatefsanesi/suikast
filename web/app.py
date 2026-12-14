@@ -116,6 +116,72 @@ def get_warn_data():
     return result
 
 
+# ─── BOT DURUMU ──────────────────────────────────────────────────────────────
+# Mevcut durum ayarları
+current_status = {
+    "status": "online",
+    "activity_type": "watching",
+    "activity_text": "sunucuyu koruyor 🛡️",
+}
+
+@app.route("/status", methods=["GET", "POST"])
+@login_required
+def status_page():
+    success = None
+    error = None
+
+    if request.method == "POST":
+        status       = request.form.get("status", "online")
+        activity_type = request.form.get("activity_type", "watching")
+        activity_text = request.form.get("activity_text", "").strip()
+
+        if not activity_text:
+            error = "Aktivite metni boş olamaz."
+        elif bot_ref is None:
+            error = "Bot henüz hazır değil."
+        else:
+            import discord
+            import asyncio
+
+            status_map = {
+                "online":    discord.Status.online,
+                "idle":      discord.Status.idle,
+                "dnd":       discord.Status.dnd,
+                "invisible": discord.Status.invisible,
+            }
+            activity_map = {
+                "watching":  discord.ActivityType.watching,
+                "playing":   discord.ActivityType.playing,
+                "listening": discord.ActivityType.listening,
+                "competing": discord.ActivityType.competing,
+            }
+
+            async def change_presence():
+                await bot_ref.change_presence(
+                    status=status_map.get(status, discord.Status.online),
+                    activity=discord.Activity(
+                        type=activity_map.get(activity_type, discord.ActivityType.watching),
+                        name=activity_text
+                    )
+                )
+
+            future = asyncio.run_coroutine_threadsafe(change_presence(), bot_ref.loop)
+            try:
+                future.result(timeout=5)
+                current_status["status"] = status
+                current_status["activity_type"] = activity_type
+                current_status["activity_text"] = activity_text
+                success = "Bot durumu güncellendi!"
+            except Exception as e:
+                error = f"Hata: {e}"
+
+    return render_template("status.html",
+                           username=session["username"],
+                           current=current_status,
+                           success=success,
+                           error=error)
+
+
 def run_web():
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port, debug=False, use_reloader=False)
