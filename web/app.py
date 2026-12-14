@@ -116,6 +116,28 @@ def get_warn_data():
     return result
 
 
+# ─── LOG SAYFASI ─────────────────────────────────────────────────────────────
+CATEGORY_TITLES = {
+    "warn":    "⚠️ Warn Logları",
+    "timeout": "🔇 Timeout Logları",
+    "ban":     "🔨 Ban Logları",
+    "kick":    "👢 Kick Logları",
+    "lock":    "🔒 Kilit Logları",
+    "genel":   "📋 Genel Loglar",
+}
+
+@app.route("/logs")
+@login_required
+def logs_page():
+    category = request.args.get("category", "genel")
+    filtered = [l for l in log_history if l.get("category") == category]
+    title = CATEGORY_TITLES.get(category, "Loglar")
+    return render_template("logs.html",
+                           username=session["username"],
+                           logs=list(reversed(filtered[-100:])),
+                           title=title)
+
+
 # ─── BOT DURUMU ──────────────────────────────────────────────────────────────
 # Mevcut durum ayarları
 current_status = {

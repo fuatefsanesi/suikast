@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ title }}</h1>
+  <p>Toplam {{ logs|length }} kayıt</p>
+</div>
+
+<div class="section">
+  {% if logs %}
+  <div class="log-list">
+    {% for log in logs %}
+    <div class="log-item">
+      <span class="log-time">{{ log.time }}</span>
+      <span class="log-title">{{ log.title }}</span>
+      <span class="log-desc">{{ log.desc }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-msg">Bu kategoride henüz log yok.</p>
+  {% endif %}
+</div>
+{% endblock %}

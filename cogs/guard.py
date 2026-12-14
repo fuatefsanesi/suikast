@@ -13,16 +13,13 @@ from config import (
 )
 from utils import send_log, log_embed, has_permission
 
-# ─── WARN VERİTABANI (bellekte, bot yeniden başlayınca sıfırlanır) ────────────
-# warn_db[guild_id][user_id] = warn_count
+# ─── WARN VERİTABANI ──────────────────────────────────────────────────────────
 warn_db: dict[int, dict[int, int]] = defaultdict(lambda: defaultdict(int))
 
 # ─── SPAM TAKİP ───────────────────────────────────────────────────────────────
-# spam_tracker[guild_id][user_id] = [(mesaj_içeriği, timestamp), ...]
 spam_tracker: dict[int, dict[int, list]] = defaultdict(lambda: defaultdict(list))
 
 # ─── FOTOĞRAF TAKİP ───────────────────────────────────────────────────────────
-# photo_tracker[guild_id][user_id] = [timestamp, ...]
 photo_tracker: dict[int, dict[int, list]] = defaultdict(lambda: defaultdict(list))
 
 
@@ -30,13 +27,10 @@ class Guard(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
 
-    # ─── YARDIMCI: CEZA VER ───────────────────────────────────────────────────
     async def punish(self, message: discord.Message, reason: str):
-        """Warn ekler, gerekirse timeout veya ban uygular."""
         member = message.author
         guild  = message.guild
 
-        # Botu ve yöneticileri atla
         if member.bot:
             return
         if member.guild_permissions.administrator and member.id not in OWNER_IDS:
@@ -53,7 +47,6 @@ class Guard(commands.Cog):
         except (discord.Forbidden, discord.NotFound):
             pass
 
-        # ── 1. veya 2. warn → sadece uyar
         if warns < 3:
             embed = log_embed(
                 title="⚠️ Uyarı",
@@ -69,9 +62,8 @@ class Guard(commands.Cog):
                 )
             except discord.Forbidden:
                 pass
-            await send_log(self.bot, embed)
+            await send_log(self.bot, embed, category="warn")
 
-        # ── 3., 4. warn → timeout 15 dk
         elif warns < 5:
             duration = datetime.timedelta(minutes=TIMEOUT_DURATION)
             try:
@@ -92,9 +84,8 @@ class Guard(commands.Cog):
                 )
             except discord.Forbidden:
                 pass
-            await send_log(self.bot, embed)
+            await send_log(self.bot, embed, category="timeout")
 
-        # ── 5. warn → ban
         else:
             embed = log_embed(
                 title="🔨 Ban",
@@ -113,9 +104,8 @@ class Guard(commands.Cog):
                 await member.ban(reason=reason, delete_message_days=0)
             except discord.Forbidden:
                 pass
-            await send_log(self.bot, embed)
+            await send_log(self.bot, embed, category="ban")
 
-    # ─── YENİ ÜYE → NORMİE ROLÜ ──────────────────────────────────────────────
     @commands.Cog.listener()
     async def on_member_join(self, member: discord.Member):
         role = discord.utils.get(member.guild.roles, name="Normie")
@@ -124,7 +114,6 @@ class Guard(commands.Cog):
                 await member.add_roles(role, reason="Otomatik rol: Normie")
             except discord.Forbidden:
                 pass
-        # Log
         embed = discord.Embed(
             title="👋 Yeni Üye",
             color=discord.Color.green(),
@@ -132,11 +121,9 @@ class Guard(commands.Cog):
         )
         embed.add_field(name="Verilen Rol", value=role.mention if role else "❌ Normie rolü bulunamadı")
         embed.set_thumbnail(url=member.display_avatar.url)
-        import datetime
         embed.timestamp = datetime.datetime.utcnow()
-        await send_log(self.bot, embed)
+        await send_log(self.bot, embed, category="genel")
 
-    # ─── MESAJ DİNLEYİCİ ──────────────────────────────────────────────────────
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
         if not message.guild:
@@ -146,24 +133,20 @@ class Guard(commands.Cog):
 
         member = message.author
 
-        # ── 1. Discord davet linki kontrolü (önce, daha spesifik)
         if INVITE_PATTERN.search(message.content):
             await self.punish(message, "Discord davet linki paylaşımı yasaktır.")
             return
 
-        # ── 2. Genel link kontrolü
         if LINK_PATTERN.search(message.content):
             await self.punish(message, "Link paylaşımı yasaktır.")
             return
 
-        # ── 3. Fotoğraf spam kontrolü
         if message.attachments:
             now = time.time()
             guild_id = message.guild.id
             user_id  = member.id
 
             photo_tracker[guild_id][user_id].append(now)
-            # Zaman penceresi dışındakileri temizle
             photo_tracker[guild_id][user_id] = [
                 t for t in photo_tracker[guild_id][user_id]
                 if now - t <= PHOTO_INTERVAL
@@ -174,27 +157,29 @@ class Guard(commands.Cog):
                 await self.punish(message, f"{PHOTO_INTERVAL} saniyede {PHOTO_LIMIT} fotoğraf spam.")
                 return
 
-        # ── 4. Metin spam kontrolü (aynı mesaj)
         content = message.content.strip().lower()
         if content:
             now = time.time()
             guild_id = message.guild.id
             user_id  = member.id
 
-            spam_tracker[guild_id][user_id].append((content, now))
-            # Zaman penceresi dışındakileri temizle
+            spam_tracker[guild_id][user_id].append((content, now, message))
             spam_tracker[guild_id][user_id] = [
-                (c, t) for c, t in spam_tracker[guild_id][user_id]
+                (c, t, m) for c, t, m in spam_tracker[guild_id][user_id]
                 if now - t <= SPAM_INTERVAL
             ]
 
-            # Aynı içerikten kaç tane var?
-            same_count = sum(
-                1 for c, _ in spam_tracker[guild_id][user_id]
+            same_msgs = [
+                (c, t, m) for c, t, m in spam_tracker[guild_id][user_id]
                 if c == content
-            )
+            ]
 
-            if same_count >= SPAM_LIMIT:
+            if len(same_msgs) >= SPAM_LIMIT:
+                for _, _, old_msg in same_msgs:
+                    try:
+                        await old_msg.delete()
+                    except (discord.Forbidden, discord.NotFound):
+                        pass
                 spam_tracker[guild_id][user_id].clear()
                 await self.punish(
                     message,

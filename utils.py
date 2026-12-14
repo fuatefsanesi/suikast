@@ -11,7 +11,7 @@ async def get_log_channel(bot) -> discord.TextChannel | None:
     return bot.get_channel(int(log_id))
 
 
-async def send_log(bot, embed: discord.Embed):
+async def send_log(bot, embed: discord.Embed, category: str = "genel"):
     """Log kanalına embed gönderir ve web log geçmişine ekler."""
     # Discord kanalına gönder
     channel = await get_log_channel(bot)
@@ -31,12 +31,13 @@ async def send_log(bot, embed: discord.Embed):
                 parts.append(f"{field.name}: {field.value}")
             desc = " | ".join(parts)
         log_history.append({
-            "time": datetime.utcnow().strftime("%d.%m.%Y %H:%M"),
-            "title": embed.title or "Log",
-            "desc": desc[:120],
+            "time":     datetime.utcnow().strftime("%d.%m.%Y %H:%M"),
+            "title":    embed.title or "Log",
+            "desc":     desc[:150],
+            "category": category,  # warn, timeout, ban, kick, lock, genel
         })
-        # Maksimum 200 kayıt tut
-        if len(log_history) > 200:
+        # Maksimum 500 kayıt tut
+        if len(log_history) > 500:
             log_history.pop(0)
     except Exception:
         pass

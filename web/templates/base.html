@@ -20,6 +20,24 @@
       <a href="{{ url_for('status_page') }}" class="nav-item {% if request.endpoint == 'status_page' %}active{% endif %}">
         🎮 Bot Durumu
       </a>
+      <a href="{{ url_for('logs_page', category='warn') }}" class="nav-item {% if request.endpoint == 'logs_page' and request.args.get('category') == 'warn' %}active{% endif %}">
+        ⚠️ Warn Logları
+      </a>
+      <a href="{{ url_for('logs_page', category='timeout') }}" class="nav-item {% if request.endpoint == 'logs_page' and request.args.get('category') == 'timeout' %}active{% endif %}">
+        🔇 Timeout Logları
+      </a>
+      <a href="{{ url_for('logs_page', category='ban') }}" class="nav-item {% if request.endpoint == 'logs_page' and request.args.get('category') == 'ban' %}active{% endif %}">
+        🔨 Ban Logları
+      </a>
+      <a href="{{ url_for('logs_page', category='kick') }}" class="nav-item {% if request.endpoint == 'logs_page' and request.args.get('category') == 'kick' %}active{% endif %}">
+        👢 Kick Logları
+      </a>
+      <a href="{{ url_for('logs_page', category='lock') }}" class="nav-item {% if request.endpoint == 'logs_page' and request.args.get('category') == 'lock' %}active{% endif %}">
+        🔒 Kilit Logları
+      </a>
+      <a href="{{ url_for('logs_page', category='genel') }}" class="nav-item {% if request.endpoint == 'logs_page' and request.args.get('category') == 'genel' %}active{% endif %}">
+        📋 Genel Loglar
+      </a>
     </nav>
     <div class="sidebar-footer">
       <span class="sidebar-user">👤 {{ username }}</span>
