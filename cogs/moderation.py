@@ -127,7 +127,6 @@ class Moderation(commands.Cog):
             await channel.set_permissions(ctx.guild.default_role, overwrite=overwrite)
         except discord.Forbidden:
             return await ctx.send("Bu kanalı kilitleyemem (yetkim yok).", delete_after=5)
-        await channel.send("🔒 Kanal kilitlendi.")
         embed = discord.Embed(
             title="🔒 Kanal Kilitlendi",
             color=discord.Color.red(),
@@ -146,7 +145,6 @@ class Moderation(commands.Cog):
             await channel.set_permissions(ctx.guild.default_role, overwrite=overwrite)
         except discord.Forbidden:
             return await ctx.send("Bu kanalın kilidini açamam (yetkim yok).", delete_after=5)
-        await channel.send("🔓 Kanal kilidi açıldı.")
         embed = discord.Embed(
             title="🔓 Kanal Kilidi Açıldı",
             color=discord.Color.green(),
