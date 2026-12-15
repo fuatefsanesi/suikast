@@ -11,10 +11,7 @@ from config import (
     LINK_PATTERN, INVITE_PATTERN,
     OWNER_IDS,
 )
-from utils import send_log, log_embed, has_permission
-
-# ─── WARN VERİTABANI ──────────────────────────────────────────────────────────
-warn_db: dict[int, dict[int, int]] = defaultdict(lambda: defaultdict(int))
+from utils import send_log, log_embed
 
 # ─── SPAM TAKİP ───────────────────────────────────────────────────────────────
 spam_tracker: dict[int, dict[int, list]] = defaultdict(lambda: defaultdict(list))
@@ -22,12 +19,16 @@ spam_tracker: dict[int, dict[int, list]] = defaultdict(lambda: defaultdict(list)
 # ─── FOTOĞRAF TAKİP ───────────────────────────────────────────────────────────
 photo_tracker: dict[int, dict[int, list]] = defaultdict(lambda: defaultdict(list))
 
+# warn_db boş ama import eden yerler için burada tutuyoruz
+warn_db: dict[int, dict[int, int]] = defaultdict(lambda: defaultdict(int))
+
 
 class Guard(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
 
     async def punish(self, message: discord.Message, reason: str):
+        """İhlalde mesajı sil ve timeout uygula."""
         member = message.author
         guild  = message.guild
 
@@ -36,75 +37,37 @@ class Guard(commands.Cog):
         if member.guild_permissions.administrator and member.id not in OWNER_IDS:
             return
 
-        guild_id = guild.id
-        user_id  = member.id
-
-        warn_db[guild_id][user_id] += 1
-        warns = warn_db[guild_id][user_id]
-
+        # Mesajı sil
         try:
             await message.delete()
         except (discord.Forbidden, discord.NotFound):
             pass
 
-        if warns < 3:
-            embed = log_embed(
-                title="⚠️ Uyarı",
-                color=discord.Color.yellow(),
-                user=member,
-                reason=reason,
-                extra={"Toplam Uyarı": f"{warns}/5"}
-            )
-            try:
-                await message.channel.send(
-                    f"{member.mention} uyarıldı! ({warns}/5) — {reason}",
-                    delete_after=5
-                )
-            except discord.Forbidden:
-                pass
-            await send_log(self.bot, embed, category="warn")
+        # Timeout uygula
+        duration = datetime.timedelta(minutes=TIMEOUT_DURATION)
+        try:
+            await member.timeout(duration, reason=reason)
+        except discord.Forbidden:
+            pass
 
-        elif warns < 5:
-            duration = datetime.timedelta(minutes=TIMEOUT_DURATION)
-            try:
-                await member.timeout(duration, reason=reason)
-            except discord.Forbidden:
-                pass
-            embed = log_embed(
-                title="🔇 Timeout",
-                color=discord.Color.orange(),
-                user=member,
-                reason=reason,
-                extra={"Süre": f"{TIMEOUT_DURATION} dakika", "Toplam Uyarı": f"{warns}/5"}
+        # Kanala bildir
+        try:
+            await message.channel.send(
+                f"{member.mention} {TIMEOUT_DURATION} dakika susturuldu! — {reason}",
+                delete_after=5
             )
-            try:
-                await message.channel.send(
-                    f"{member.mention} {TIMEOUT_DURATION} dakika susturuldu! ({warns}/5) — {reason}",
-                    delete_after=5
-                )
-            except discord.Forbidden:
-                pass
-            await send_log(self.bot, embed, category="timeout")
+        except discord.Forbidden:
+            pass
 
-        else:
-            embed = log_embed(
-                title="🔨 Ban",
-                color=discord.Color.red(),
-                user=member,
-                reason=reason,
-                extra={"Toplam Uyarı": f"{warns}/5"}
-            )
-            try:
-                await member.send(
-                    f"**{guild.name}** sunucusundan banlandınız.\nSebep: {reason}"
-                )
-            except discord.Forbidden:
-                pass
-            try:
-                await member.ban(reason=reason, delete_message_days=0)
-            except discord.Forbidden:
-                pass
-            await send_log(self.bot, embed, category="ban")
+        # Log
+        embed = log_embed(
+            title="🔇 Otomatik Timeout",
+            color=discord.Color.orange(),
+            user=member,
+            reason=reason,
+            extra={"Süre": f"{TIMEOUT_DURATION} dakika"}
+        )
+        await send_log(self.bot, embed, category="timeout")
 
     @commands.Cog.listener()
     async def on_member_join(self, member: discord.Member):
@@ -133,14 +96,17 @@ class Guard(commands.Cog):
 
         member = message.author
 
+        # ── Discord davet linki
         if INVITE_PATTERN.search(message.content):
             await self.punish(message, "Discord davet linki paylaşımı yasaktır.")
             return
 
+        # ── Genel link
         if LINK_PATTERN.search(message.content):
             await self.punish(message, "Link paylaşımı yasaktır.")
             return
 
+        # ── Fotoğraf spam
         if message.attachments:
             now = time.time()
             guild_id = message.guild.id
@@ -157,6 +123,7 @@ class Guard(commands.Cog):
                 await self.punish(message, f"{PHOTO_INTERVAL} saniyede {PHOTO_LIMIT} fotoğraf spam.")
                 return
 
+        # ── Metin spam (aynı mesaj)
         content = message.content.strip().lower()
         if content:
             now = time.time()

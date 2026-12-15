@@ -4,7 +4,6 @@ import datetime
 
 from config import OWNER_IDS, TIMEOUT_DURATION
 from utils import send_log, log_embed, has_permission
-from cogs.guard import warn_db
 
 
 class Moderation(commands.Cog):
@@ -13,40 +12,6 @@ class Moderation(commands.Cog):
 
     def cog_check(self, ctx: commands.Context) -> bool:
         return has_permission(ctx.author, OWNER_IDS)
-
-    @commands.command(name="warn")
-    async def warn(self, ctx: commands.Context, member: discord.Member, *, reason: str = "Sebep belirtilmedi"):
-        if member.bot:
-            return await ctx.send("Botlara uyarı veremezsin.", delete_after=5)
-        warn_db[ctx.guild.id][member.id] += 1
-        warns = warn_db[ctx.guild.id][member.id]
-        embed = log_embed(
-            title="⚠️ Manuel Uyarı",
-            color=discord.Color.yellow(),
-            user=member,
-            reason=reason,
-            extra={"Toplam Uyarı": f"{warns}/5", "Yetkili": str(ctx.author)}
-        )
-        await ctx.send(f"{member.mention} uyarıldı. ({warns}/5)", delete_after=5)
-        await send_log(self.bot, embed, category="warn")
-
-    @commands.command(name="warns")
-    async def warns(self, ctx: commands.Context, member: discord.Member):
-        count = warn_db[ctx.guild.id][member.id]
-        await ctx.send(f"{member.mention} toplam **{count}/5** uyarısı var.", delete_after=10)
-
-    @commands.command(name="clearwarn")
-    async def clearwarn(self, ctx: commands.Context, member: discord.Member):
-        warn_db[ctx.guild.id][member.id] = 0
-        embed = log_embed(
-            title="✅ Uyarı Sıfırlandı",
-            color=discord.Color.green(),
-            user=member,
-            reason="Manuel sıfırlama",
-            extra={"Yetkili": str(ctx.author)}
-        )
-        await ctx.send(f"{member.mention} uyarıları sıfırlandı.", delete_after=5)
-        await send_log(self.bot, embed, category="warn")
 
     @commands.command(name="timeout")
     async def timeout_cmd(self, ctx: commands.Context, member: discord.Member, minutes: int = TIMEOUT_DURATION, *, reason: str = "Sebep belirtilmedi"):
@@ -148,21 +113,21 @@ class Moderation(commands.Cog):
 
     @commands.command(name="sil")
     async def sil(self, ctx: commands.Context, amount: int):
-        if amount < 1 or amount > 100:
-            return await ctx.send("1 ile 100 arası bir sayı gir.", delete_after=5)
-        await ctx.channel.purge(limit=amount + 1)
-        await ctx.send(f"{amount} mesaj silindi.", delete_after=4)
+        if amount < 1 or amount > 500:
+            return await ctx.send("1 ile 500 arası bir sayı gir.", delete_after=5)
+        deleted = await ctx.channel.purge(limit=amount + 1)
+        await ctx.send(f"{len(deleted) - 1} mesaj silindi.", delete_after=4)
 
     @commands.command(name="lock")
-    async def lock(self, ctx: commands.Context, channel: discord.TextChannel = None, *, reason: str = "Sebep belirtilmedi"):
+    async def lock(self, ctx: commands.Context, channel: discord.TextChannel = None):
         channel = channel or ctx.channel
         overwrite = channel.overwrites_for(ctx.guild.default_role)
         overwrite.send_messages = False
         try:
-            await channel.set_permissions(ctx.guild.default_role, overwrite=overwrite, reason=reason)
+            await channel.set_permissions(ctx.guild.default_role, overwrite=overwrite)
         except discord.Forbidden:
             return await ctx.send("Bu kanalı kilitleyemem (yetkim yok).", delete_after=5)
-        await channel.send(f"🔒 Kanal kilitlendi. Sebep: {reason}")
+        await channel.send("🔒 Kanal kilitlendi.")
         embed = discord.Embed(
             title="🔒 Kanal Kilitlendi",
             color=discord.Color.red(),
@@ -170,19 +135,18 @@ class Moderation(commands.Cog):
         )
         embed.add_field(name="Kanal", value=channel.mention, inline=True)
         embed.add_field(name="Yetkili", value=str(ctx.author), inline=True)
-        embed.add_field(name="Sebep", value=reason, inline=False)
         await send_log(self.bot, embed, category="lock")
 
     @commands.command(name="unlock")
-    async def unlock(self, ctx: commands.Context, channel: discord.TextChannel = None, *, reason: str = "Sebep belirtilmedi"):
+    async def unlock(self, ctx: commands.Context, channel: discord.TextChannel = None):
         channel = channel or ctx.channel
         overwrite = channel.overwrites_for(ctx.guild.default_role)
         overwrite.send_messages = None
         try:
-            await channel.set_permissions(ctx.guild.default_role, overwrite=overwrite, reason=reason)
+            await channel.set_permissions(ctx.guild.default_role, overwrite=overwrite)
         except discord.Forbidden:
             return await ctx.send("Bu kanalın kilidini açamam (yetkim yok).", delete_after=5)
-        await channel.send(f"🔓 Kanal kilidi açıldı. Sebep: {reason}")
+        await channel.send("🔓 Kanal kilidi açıldı.")
         embed = discord.Embed(
             title="🔓 Kanal Kilidi Açıldı",
             color=discord.Color.green(),
@@ -190,7 +154,6 @@ class Moderation(commands.Cog):
         )
         embed.add_field(name="Kanal", value=channel.mention, inline=True)
         embed.add_field(name="Yetkili", value=str(ctx.author), inline=True)
-        embed.add_field(name="Sebep", value=reason, inline=False)
         await send_log(self.bot, embed, category="lock")
 
     @commands.Cog.listener()

@@ -43,9 +43,6 @@ async def help_cmd(ctx: commands.Context):
     embed.add_field(
         name="🔒 Moderasyon",
         value=(
-            "`!warn @üye [sebep]` — Uyarı ver\n"
-            "`!warns @üye` — Uyarıları göster\n"
-            "`!clearwarn @üye` — Uyarıları sıfırla\n"
             "`!timeout @üye [dakika] [sebep]` — Timeout ver\n"
             "`!untimeout @üye` — Timeout kaldır\n"
             "`!kick @üye [sebep]` — Sunucudan at\n"
@@ -64,7 +61,7 @@ async def help_cmd(ctx: commands.Context):
             "• Fotoğraf spam engelleme (5sn içinde 3 fotoğraf)\n"
             "• Link engelleme\n"
             "• Discord davet linki engelleme\n"
-            "• Ceza: Warn → Warn → Timeout → Timeout → Ban"
+            "• İhlalde direkt 15 dakika timeout"
         ),
         inline=False
     )
