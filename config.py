@@ -15,7 +15,7 @@ PREFIX = "!"
 # ─── SPAM AYARLARI ────────────────────────────────────────────────────────────
 # Kaç saniye içinde kaç aynı mesaj → spam
 SPAM_INTERVAL   = 120   # saniye
-SPAM_LIMIT      = 2     # aynı mesaj sayısı
+SPAM_LIMIT      = 4     # aynı mesaj sayısı
 
 # ─── FOTOĞRAF SPAM AYARLARI ───────────────────────────────────────────────────
 PHOTO_INTERVAL  = 5     # saniye

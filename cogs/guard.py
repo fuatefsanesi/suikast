@@ -53,7 +53,7 @@ class Guard(commands.Cog):
         # Kanala bildir
         try:
             await message.channel.send(
-                f"{member.mention} {TIMEOUT_DURATION} dakika susturuldu! — {reason}",
+                f"{member.mention} NE DENİYOSUN LA XDDDD?! ({TIMEOUT_DURATION} dk timeout)",
                 delete_after=5
             )
         except discord.Forbidden:
@@ -152,6 +152,19 @@ class Guard(commands.Cog):
                     message,
                     f"{SPAM_INTERVAL} saniyede {SPAM_LIMIT} kez aynı mesaj spam."
                 )
+                return
+            elif len(same_msgs) == 2:
+                try:
+                    await message.delete()
+                except (discord.Forbidden, discord.NotFound):
+                    pass
+                try:
+                    await message.channel.send(
+                        f"{member.mention} SPAMLAMASANA KARDEŞİM?!??!!!!?",
+                        delete_after=5
+                    )
+                except discord.Forbidden:
+                    pass
                 return
 
 
