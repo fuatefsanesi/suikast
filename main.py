@@ -36,6 +36,10 @@ async def on_ready():
 
 @bot.command(name="help")
 async def help_cmd(ctx: commands.Context):
+    try:
+        await ctx.message.delete()
+    except (discord.Forbidden, discord.NotFound):
+        pass
     embed = discord.Embed(
         title="🛡️ Guard Bot Komutları",
         color=discord.Color.blurple()
@@ -48,9 +52,9 @@ async def help_cmd(ctx: commands.Context):
             "`!kick @üye [sebep]` — Sunucudan at\n"
             "`!ban @üye [sebep]` — Banla\n"
             "`!unban <user_id>` — Unban et\n"
-            "`!sil <1-100>` — Mesaj sil\n"
-            "`!lock [#kanal] [sebep]` — Kanalı kilitle\n"
-            "`!unlock [#kanal] [sebep]` — Kanal kilidini aç"
+            "`!sil <1-500>` — Mesaj sil\n"
+            "`!lock [#kanal]` — Kanalı kilitle\n"
+            "`!unlock [#kanal]` — Kanal kilidini aç"
         ),
         inline=False
     )
