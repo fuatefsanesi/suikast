@@ -61,7 +61,7 @@ async def help_cmd(ctx: commands.Context):
     embed.add_field(
         name="🤖 Otomatik Koruma",
         value=(
-            "• Spam engelleme (120sn içinde 2 aynı mesaj)\n"
+            "• Spam engelleme (3sn içinde 4 aynı mesaj)\n"
             "• Fotoğraf spam engelleme (5sn içinde 3 fotoğraf)\n"
             "• Link engelleme\n"
             "• Discord davet linki engelleme\n"
